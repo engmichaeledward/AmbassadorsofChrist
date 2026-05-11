@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مطبوعات مؤتمر سفراء المسيح - نسخة الطباعة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- إضافة مكتبة html2canvas لتحويل HTML إلى صور -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- Chosen Palette: Royal Navy Blue, Gold, and Off-White -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        passport: {
+                            blue: '#1e3a5f',
+                            gold: '#d4af37',
+                            paper: '#f9f7f2',
+                            dark: '#0f1d30'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        
+        @media print {
+            .no-print { display: none !important; }
+            body { background-color: white !important; padding: 0 !important; margin: 0 !important; }
+            .printable-area { padding: 0 !important; box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; display: block !important; }
+            .page-break { page-break-after: always; display: block; height: 0; }
+            .bg-passport-blue { background-color: #1e3a5f !important; color: white !important; }
+            .text-passport-gold { color: #d4af37 !important; }
+        }
+
+        .passport-pattern {
+            background-color: #1e3a5f;
+            background-image: radial-gradient(#d4af37 0.5px, transparent 0.5px);
+            background-size: 10px 10px;
+        }
+
+        .passport-page {
+            width: 10.5cm;
+            height: 14.8cm;
+            border: 1px solid #e5e7eb;
+            background-color: #fdfbf7;
+            position: relative;
+            overflow: hidden;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 8rem;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .tab-btn.active {
+            background-color: #1e3a5f;
+            color: white;
+            border-color: #d4af37;
+        }
+    </style>
+</head>
+<body class="p-0 md:p-8">
+
+    <!-- UI Overlay -->
+    <div class="no-print max-w-5xl mx-auto mb-8 bg-white p-6 rounded-2xl shadow-xl border-t-4 border-passport-gold">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <h1 class="text-2xl font-bold text-passport-blue flex items-center gap-2">
+                    <span>🖨️</span> مركز طباعة مستلزمات المؤتمر
+                </h1>
+                <p class="text-gray-500 mt-1 text-sm">يمكنك الآن طباعة الملف (أو حفظه كـ PDF)، أو تنزيله كصورة مباشرة على جهازك.</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="downloadAsImage()" id="btn-download" class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg flex items-center gap-2 active:scale-95">
+                    <span>⬇️</span> تحميل كصورة (PNG)
+                </button>
+                <button onclick="window.print()" class="bg-passport-gold hover:bg-passport-blue text-white px-6 py-3 rounded-xl font-bold transition-all shadow-lg flex items-center gap-2 active:scale-95">
+                    <span>🖨️</span> طباعة / حفظ PDF
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mt-8 border-b border-gray-100 pb-4">
+            <button onclick="setMode('passport')" id="btn-passport" class="tab-btn active px-5 py-2 border-2 border-gray-200 rounded-lg font-bold transition-all">🛂 صفحات الجواز</button>
+            <button onclick="setMode('ticket')" id="btn-ticket" class="tab-btn px-5 py-2 border-2 border-gray-200 rounded-lg font-bold transition-all">🎫 التذاكر</button>
+            <button onclick="setMode('traffic')" id="btn-traffic" class="tab-btn px-5 py-2 border-2 border-gray-200 rounded-lg font-bold transition-all">🚦 ورقة الورشة</button>
+            <button onclick="setMode('hero')" id="btn-hero" class="tab-btn px-5 py-2 border-2 border-gray-200 rounded-lg font-bold transition-all">🦸 بطاقات الأبطال</button>
+        </div>
+    </div>
+
+    <!-- MAIN PRINTABLE CONTAINER -->
+    <div id="print-content" class="printable-area max-w-[21cm] mx-auto bg-white p-4">
+        
+        <!-- SECTION: PASSPORT BOOKLET -->
+        <div id="view-passport" class="print-section block space-y-8">
+            
+            <!-- Sheet 1: Cover and Info Page -->
+            <div class="flex flex-wrap justify-center gap-4 bg-white p-4 shadow-sm border border-gray-100">
+                <!-- Cover -->
+                <div class="passport-page bg-passport-blue text-passport-gold items-center justify-between border-passport-gold/20 shadow-md">
+                    <div class="absolute inset-0 opacity-10 passport-pattern"></div>
+                    <div class="text-center z-10 pt-4">
+                        <div class="text-2xl mb-1">⚜️</div>
+                        <h2 class="text-sm font-bold tracking-widest uppercase">Kingdom of Heaven</h2>
+                        <p class="text-[8px] opacity-70">مملكة السماوات</p>
+                    </div>
+                    <div class="text-center z-10">
+                        <div class="text-7xl mb-4">🕊️</div>
+                        <div class="text-3xl font-bold border-y-2 border-passport-gold py-3 px-4">جواز سفر</div>
+                        <p class="text-xs tracking-[0.3em] mt-1">PASSPORT</p>
+                    </div>
+                    <div class="w-full border-t border-passport-gold/30 pt-4 text-center z-10 pb-4">
+                        <p class="font-bold text-lg">سفير المسيح</p>
+                        <p class="text-[8px] opacity-60">AMBASSADOR OF CHRIST</p>
+                    </div>
+                </div>
+
+                <!-- Info Page (Page 1) - WITH PHOTO PLACEHOLDER -->
+                <div class="passport-page relative shadow-md">
+                    <div class="watermark">✝️</div>
+                    <div class="flex justify-between items-start mb-6 z-10">
+                        <div class="text-[10px] font-bold text-passport-blue">
+                            <p>Passport No. / رقم الجواز</p>
+                            <p class="text-red-600">ALPHA-OMEGA-777</p>
+                        </div>
+                        <div class="text-xs text-passport-blue font-bold text-left">
+                            HEAVENLY<br>IDENTITY
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-4 mb-6 z-10">
+                        <!-- Photo placeholder "Your Image" -->
+                        <div class="w-24 h-32 bg-white border-2 border-dashed border-passport-gold flex flex-col items-center justify-center text-center shadow-inner relative overflow-hidden group">
+                            <div class="text-4xl opacity-20 mb-2">👤</div>
+                            <p class="text-[8px] font-bold text-passport-blue uppercase px-1">صورة السفير</p>
+                            <p class="text-[6px] text-passport-gold mt-1 uppercase">Your Photo</p>
+                            <div class="absolute inset-0 border border-passport-gold/10 pointer-events-none"></div>
+                        </div>
+                        <div class="flex-grow space-y-3">
+                            <div>
+                                <p class="text-[8px] text-gray-400 uppercase">Surname / اللقب</p>
+                                <p class="text-xs font-bold border-b border-gray-200">ابن/ابنة الملك - Son/Daughter of King</p>
+                            </div>
+                            <div>
+                                <p class="text-[8px] text-gray-400 uppercase">Given Names / الأسماء</p>
+                                <p class="text-xs font-bold border-b border-gray-200">.............................................</p>
+                            </div>
+                            <div>
+                                <p class="text-[8px] text-gray-400 uppercase">Nationality / الجنسية</p>
+                                <p class="text-xs font-bold border-b border-gray-200">سماوي / Heavenly</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 z-10">
+                        <div>
+                            <p class="text-[8px] text-gray-400 uppercase">Date of Birth / تاريخ الميلاد</p>
+                            <p class="text-[10px] font-bold">يوم المعمودية</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] text-gray-400 uppercase">Place of Birth / محل الميلاد</p>
+                            <p class="text-[10px] font-bold">جرن المعمودية</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] text-gray-400 uppercase">Spiritual Gift / الموهبة</p>
+                            <p class="text-[10px] font-bold border-b border-gray-100">............................</p>
+                        </div>
+                        <div>
+                            <p class="text-[8px] text-gray-400 uppercase">Expiry / الصلاحية</p>
+                            <p class="text-[10px] font-bold">إلى الأبد</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-4 border-t border-gray-100 z-10">
+                        <div class="bg-gray-50 p-2 font-mono text-[8px] tracking-[0.2em] text-gray-500">
+                            P< HEAVEN< AMBASSADOR<< NAME<<<<<<<<<<<<<<<<<<
+                            <br>
+                            7777777M7777777<<<<<<<<<<<<<<<<<<<<<<<07
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sheet 2: Law and Visas -->
+            <div class="flex flex-wrap justify-center gap-4 bg-white p-4 shadow-sm border border-gray-100">
+                <!-- Laws Page (Page 2) -->
+                <div class="passport-page shadow-md">
+                    <div class="watermark">📖</div>
+                    <h3 class="text-center font-bold text-passport-blue border-b border-passport-gold pb-2 mb-4 text-sm">دستور السفير</h3>
+                    <div class="space-y-4 text-[10px] leading-relaxed">
+                        <div class="bg-passport-paper p-2 rounded border-r-4 border-passport-gold">
+                            <p class="font-bold text-passport-blue">المادة 1: المهمة</p>
+                            <p>"اذْهَبُوا إِلَى الْعَالَمِ أَجْمَعَ وَاكْرِزُوا بِالإِنْجِيلِ لِلْخَلِيقَةِ كُلِّهَا"</p>
+                        </div>
+                        <div class="bg-passport-paper p-2 rounded border-r-4 border-passport-gold">
+                            <p class="font-bold text-passport-blue">المادة 2: الهوية</p>
+                            <p>"أَنْتُمْ مِلْحُ الأَرْضِ... أَنْتُمْ نُورُ الْعَالَمِ"</p>
+                        </div>
+                        <div class="bg-passport-paper p-2 rounded border-r-4 border-passport-gold">
+                            <p class="font-bold text-passport-blue">المادة 3: القوة</p>
+                            <p>"أَسْتَطِيعُ كُلَّ شَيْءٍ فِي الْمَسِيحِ الَّذِي يُقَوِّينِي"</p>
+                        </div>
+                        <div class="bg-passport-paper p-2 rounded border-r-4 border-passport-gold">
+                            <p class="font-bold text-passport-blue">المادة 4: المحبة</p>
+                            <p>"بِهذَا يَعْرِفُ الْجَمِيعُ أَنَّكُمْ تَلاَمِيذِي: إِنْ كَانَ لَكُمْ حُبٌّ بَعْضًا لِبَعْضٍ"</p>
+                        </div>
+                    </div>
+                    <div class="mt-auto text-center text-[8px] text-gray-400">
+                        توقيع الملك: 👑 يسوع المسيح
+                    </div>
+                </div>
+
+                <!-- Visas Page (Page 3) -->
+                <div class="passport-page shadow-md">
+                    <div class="watermark">✈️</div>
+                    <h3 class="text-center font-bold text-passport-blue border-b border-passport-gold pb-2 mb-6 text-sm">تأشيرات الرحلة / VISAS</h3>
+                    <div class="grid grid-cols-2 gap-4 h-full">
+                        <div class="border-2 border-dashed border-gray-200 rounded-full aspect-square flex flex-col items-center justify-center text-center p-2">
+                            <p class="text-[8px] text-gray-300 font-bold uppercase">Day 1</p>
+                            <p class="text-[6px] text-gray-300 uppercase">Identity</p>
+                        </div>
+                        <div class="border-2 border-dashed border-gray-200 rounded-full aspect-square flex flex-col items-center justify-center text-center p-2">
+                            <p class="text-[8px] text-gray-300 font-bold uppercase">Day 2</p>
+                            <p class="text-[6px] text-gray-300 uppercase">Management</p>
+                        </div>
+                        <div class="border-2 border-dashed border-gray-200 rounded-full aspect-square flex flex-col items-center justify-center text-center p-2">
+                            <p class="text-[8px] text-gray-300 font-bold uppercase">Day 3</p>
+                            <p class="text-[6px] text-gray-300 uppercase">Service</p>
+                        </div>
+                        <div class="border-2 border-double border-passport-gold/20 rounded-lg flex flex-col items-center justify-center text-center p-2 rotate-12">
+                            <p class="text-[8px] text-passport-gold/30 font-bold uppercase">Certified</p>
+                            <p class="text-[10px] text-passport-gold/30 font-bold">AMBASSADOR</p>
+                        </div>
+                    </div>
+                    <p class="mt-6 text-[8px] text-gray-400 text-center italic">تختم هذه الصفحة عند إتمام كل مرحلة من مراحل المؤتمر</p>
+                </div>
+            </div>
+            
+            <div class="page-break"></div>
+        </div>
+
+        <!-- SECTION: TICKETS -->
+        <div id="view-ticket" class="print-section hidden bg-white p-8 space-y-8 border border-gray-100 shadow-sm">
+            <!-- Content Injected via JS -->
+        </div>
+
+        <!-- SECTION: TRAFFIC LIGHT -->
+        <div id="view-traffic" class="print-section hidden bg-white p-12 border border-gray-100 shadow-sm">
+            <!-- Content Injected via JS -->
+        </div>
+
+        <!-- SECTION: HERO CARDS -->
+        <div id="view-hero" class="print-section hidden bg-white p-8 border border-gray-100 shadow-sm">
+            <!-- Content Injected via JS -->
+        </div>
+
+    </div>
+
+    <script>
+        let currentMode = 'passport';
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + mode).classList.add('active');
+
+            document.querySelectorAll('.print-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('view-' + mode).classList.remove('hidden');
+            
+            if(mode === 'ticket') renderTickets();
+            if(mode === 'traffic') renderTraffic();
+            if(mode === 'hero') renderHeroes();
+        }
+
+        // --- وظيفة تحميل كصورة (جديدة) ---
+        async function downloadAsImage() {
+            const activeView = document.getElementById('view-' + currentMode);
+            const btn = document.getElementById('btn-download');
+            const originalText = btn.innerHTML;
+            
+            if (!activeView) return;
+
+            try {
+                // تغيير حالة الزر أثناء المعالجة
+                btn.innerHTML = '<span>⏳</span> جاري التجهيز...';
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+
+                // تحويل العنصر لصورة باستخدام html2canvas
+                const canvas = await html2canvas(activeView, {
+                    scale: 2, // دقة عالية
+                    useCORS: true,
+                    backgroundColor: '#ffffff'
+                });
+
+                // إنشاء رابط التحميل المخفي
+                const link = document.createElement('a');
+                link.download = `مطبوعات_مؤتمر_السفير_${currentMode}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                console.error('Error generating image:', error);
+                alert('حدث خطأ أثناء حفظ الصورة. يرجى استخدام زر (طباعة / حفظ PDF) كبديل.');
+            } finally {
+                // إرجاع الزر لحالته الأصلية
+                btn.innerHTML = originalText;
+                btn.classList.remove('opacity-70', 'cursor-not-allowed');
+            }
+        }
+        // ------------------------------------
+
+        function renderTickets() {
+            const cont = document.getElementById('view-ticket');
+            cont.innerHTML = '<h2 class="no-print text-xl font-bold mb-4 text-passport-blue">تذاكر الطيران (3 في الصفحة)</h2>';
+            for(let i=0; i<3; i++) {
+                cont.innerHTML += `
+                    <div class="flex border-2 border-gray-200 rounded-xl overflow-hidden h-44 mb-6 shadow-sm">
+                        <div class="bg-passport-blue text-white p-6 w-3/4 flex flex-col justify-between border-l-2 border-dashed border-white/20">
+                            <div class="flex justify-between">
+                                <div><h4 class="text-passport-gold font-bold">BOARDING PASS</h4><p class="text-[10px] opacity-70">سفير المسيح</p></div>
+                                <div class="text-right"><p class="text-[10px] font-mono">Flight: HEAVEN-777</p></div>
+                            </div>
+                            <div class="flex gap-10">
+                                <div><p class="text-[8px] text-passport-gold uppercase mb-1">Passenger Name</p><p class="text-sm font-bold border-b border-white/30">..................................</p></div>
+                                <div><p class="text-[8px] text-passport-gold uppercase mb-1">Destination</p><p class="text-sm font-bold">NEW JERUSALEM</p></div>
+                            </div>
+                        </div>
+                        <div class="bg-passport-paper w-1/4 p-6 flex flex-col justify-between items-center text-center">
+                            <span class="text-3xl">🎫</span>
+                            <div class="text-[8px] font-bold text-passport-blue uppercase">Ambassador Stub</div>
+                            <div class="bg-gray-200 h-8 w-full rounded-md border border-gray-300"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderTraffic() {
+            document.getElementById('view-traffic').innerHTML = `
+                <div class="text-center mb-10"><h2 class="text-3xl font-bold text-passport-blue">إشارة المرور الروحية</h2><p class="text-gray-400 text-sm">حدد مواقفك الروحية اليوم</p></div>
+                <div class="space-y-8 max-w-2xl mx-auto">
+                    <div class="flex items-center gap-6 p-6 bg-red-50 rounded-xl border-r-8 border-red-600 shadow-sm">
+                        <div class="text-5xl">🛑</div><div class="flex-grow"><h3 class="font-bold text-red-700">أحمر: قِف عن الخطية</h3><div class="h-10 border-b border-red-200 border-dotted w-full"></div></div>
+                    </div>
+                    <div class="flex items-center gap-6 p-6 bg-yellow-50 rounded-xl border-r-8 border-yellow-400 shadow-sm">
+                        <div class="text-5xl">⚠️</div><div class="flex-grow"><h3 class="font-bold text-yellow-700">أصفر: استعد بالصلاة</h3><div class="h-10 border-b border-yellow-200 border-dotted w-full"></div></div>
+                    </div>
+                    <div class="flex items-center gap-6 p-6 bg-green-50 rounded-xl border-r-8 border-green-500 shadow-sm">
+                        <div class="text-5xl">✅</div><div class="flex-grow"><h3 class="font-bold text-green-700">أخضر: انطلق للخدمة</h3><div class="h-10 border-b border-green-200 border-dotted w-full"></div></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderHeroes() {
+            const cont = document.getElementById('view-hero');
+            cont.innerHTML = '<div class="grid grid-cols-2 gap-6"></div>';
+            const heroes = [
+                {name: 'يوسف الصديق', icon: '👑', desc: 'من سجين لملك ومنقذ للعالم'},
+                {name: 'موسى النبي', icon: '📜', desc: 'من هارب لقائد عظيم لشعب الله'},
+                {name: 'بولس الرسول', icon: '⚓', desc: 'من مضطهد لأعظم كاروز للأمم'},
+                {name: 'مرقس الرسول', icon: '🦁', desc: 'من شاب هارب لكاتب إنجيل وكاروز'}
+            ];
+            heroes.forEach(h => {
+                cont.firstChild.innerHTML += `
+                    <div class="border-4 border-passport-blue p-8 rounded-3xl text-center h-72 flex flex-col justify-between items-center bg-white shadow-sm relative overflow-hidden">
+                        <div class="absolute top-2 right-4 text-[10px] text-gray-300 font-bold uppercase tracking-widest">Zero to Hero</div>
+                        <div class="text-5xl mb-2">${h.icon}</div>
+                        <div>
+                           <h3 class="font-bold text-xl text-passport-blue mb-1">${h.name}</h3>
+                           <p class="text-xs text-gray-500 leading-relaxed">${h.desc}</p>
+                        </div>
+                        <div class="text-[10px] font-bold text-passport-gold border-t border-gray-100 w-full pt-4">سفراء المسيح 2026</div>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
